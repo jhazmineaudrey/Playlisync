@@ -4,8 +4,20 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Playlisync</title>
+        <link rel="stylesheet" href="./styles.css">
+        <script src="./script.js" defer></script>
     </head>
     <body>
-        
+        <canvas id="CANVAS" width="1500" height="600"></canvas>
+
+        <div id="PLAYLIST-CONT">
+            <h1>Playlisync</h1>
+            <p>Upload a music file in the playlist, see it visually!</p>
+            <label for="FILE" id="FILE-BTN">🗁 Upload Your Music Here!</label>
+            <input type="file" id="FILE" accept="audio/*" multiple hidden/>
+            <!-- <audio id="AUDIO" controls></audio> -->
+            <section id="PLAYLIST">
+            </section>
+        </div>
     </body>
 </html>
