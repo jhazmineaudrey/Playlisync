@@ -1,7 +1,7 @@
 * { box-sizing: border-box; }
 
 body { 
-    background-color: black; 
+    background-color: rgb(62, 62, 62); 
     margin: 0; 
     overflow: hidden;
     display: flex;
@@ -10,9 +10,16 @@ body {
     position: relative;
 }
 
+.picked {border: 2px solid white;}
+
 #CANVAS {
     width: 100vw;
     height: 100vh;
+}
+
+#AUDIO {
+    justify-self: center;
+    align-self: center;
 }
 
 #PLAYLIST-CONT {
@@ -68,4 +75,14 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+}
+
+.song p, .song b {
+    user-select: none;
+    pointer-events: none;
+}
+
+.song:hover {
+    background-color: rgb(64, 54, 71);
+    cursor: pointer;
 }
