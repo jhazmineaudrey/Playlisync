@@ -1,3 +1,20 @@
+const firebaseConfig = {
+    apiKey: "AIzaSyDpf_NhypPV2iD3K2gqd6sj-uVtEl67hSc",
+    authDomain: "playlisync.firebaseapp.com",
+    databaseURL: "https://playlisync-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "playlisync",
+    storageBucket: "playlisync.firebasestorage.app",
+    messagingSenderId: "592216449532",
+    appId: "1:592216449532:web:542da186a600cd00199279"
+  };
+
+firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
+const songInfoRef = database.ref("songInfo");
+const audioRef = database.ref("songAudio");
+
+const MAX_STORAGE = 10 * 1024 * 1024;
+
 const file = document.getElementById("FILE"); // file uploader
 const audio = document.getElementById("AUDIO"); // you play audio through this
 const canvas = document.getElementById("CANVAS"); // the tag we draw our visualizer to
@@ -5,63 +22,60 @@ const playlist = document.getElementById("PLAYLIST");
 const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
 
 let songs = []
-let playableSongs = []
-
 let audioCtx; // lets us interact with the browser's audio
 let analyzer; // the audio analyzer!
 let data; // frequency data
 
-file.onchange = () => {
+file.onchange = async () => {
     if (!file.files.length) return;
 
-    const files = Array.from(file.files)
+    const files = Array.from(file.files);
 
-    files.forEach(file => {
-        const song = {
-            name: file.name.replaceAll(".mp3", ""),
-            url: URL.createObjectURL(file)
-        };
+    for (const selectedFile of files) {
+        await uploadSong(selectedFile);
+    }
 
-        songs.push(song);
-    });
-
-    updatePlaylist();
-}
+    file.value = "";
+};
 
 function updatePlaylist() {
     playlist.innerHTML = "";
-    playableSongs.length = 0;
 
     songs.forEach(song => {
         const newSong = document.createElement("div");
         newSong.classList.add("song");
 
-        newSong.innerHTML = `
-            <p><b>${song.name}</b></p>
-        `;
-
-        playableSongs.push(song.url);
+        newSong.innerHTML = `<p><b>${song.name}</b></p>`;
 
         playlist.appendChild(newSong);
 
-        newSong.addEventListener("click", (e) => {
-            let songDivs = Array.from(playlist.children)
+        newSong.addEventListener("click", async () => {
+            try {
+                const snapshot = await audioRef
+                    .child(song.id)
+                    .once("value");
 
-            for (i = 0; i <= songDivs.length - 1; i++) {
-                if (songDivs[i] === e.target) {
-                    audio.src = playableSongs[i]
+                const audioData = snapshot.val();
+
+                if (!audioData) {
+                    throw new Error("Audio file not found.");
                 }
-                
-                if (songDivs[i].classList.contains("picked")) {
-                    songDivs[i].classList.remove("picked")
-                };
-            };
 
-            e.target.classList.add("picked");
+                audio.src = audioData;
+                await audio.play();
 
-        })
+                document.querySelectorAll(".song").forEach(div => {
+                    div.classList.remove("picked");
+                });
 
-    })
+                newSong.classList.add("picked");
+
+            } catch (error) {
+                console.error("Couldn't play song:", error);
+                alert("Couldn't load this song.");
+            }
+        });
+    });
 }
 
 audio.onplay = () => { // upon playing the song
@@ -141,3 +155,58 @@ function draw() { // define a function called 'draw'
 
     requestAnimationFrame(draw)
 }
+
+
+
+
+
+function fileToDataURL(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+
+        reader.readAsDataURL(file);
+    });
+}
+
+async function uploadSong(file) {
+    try {
+        const audioData = await fileToDataURL(file);
+        const encodedSize = new Blob([audioData]).size;
+
+        if (encodedSize >= MAX_STORAGE) {
+            alert("This file is too large!");
+            return;
+        }
+
+        const songID = songInfoRef.push().key;
+
+        // Save audio data
+        await audioRef.child(songID).set(audioData);
+
+        // Save song information
+        await songInfoRef.child(songID).set({
+            name: file.name.replace(/\.mp3$/i, ""),
+            size: encodedSize,
+            createdAt: firebase.database.ServerValue.TIMESTAMP
+        });
+    } catch (error) {
+        console.error("Upload failed:", error);
+        alert("Couldn't upload your song: " + error.message);
+    }
+}
+
+songInfoRef.on("value", function(snapshot) {
+    songs.length = 0;
+
+    snapshot.forEach(child => {
+        songs.push({
+            id: child.key,
+            ...child.val()
+        });
+    });
+
+    updatePlaylist();
+});

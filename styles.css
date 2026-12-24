@@ -58,7 +58,7 @@ body {
 }
 
 #PLAYLIST {
-    background-color: rgb(20, 15, 26);
+    background-color: rgba(20, 15, 26, 0.611);
     width: 100%;
     padding: 0.5rem;
     border-radius: 1rem;
