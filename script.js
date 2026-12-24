@@ -92,14 +92,51 @@ function draw() { // define a function called 'draw'
     const barWidth = canvas.width / data.length; // define a bar width
 
     for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
-        const height = data[i];
+        const t = i / (data.length - 1);
+        const scale = 1 - (t * 0.5);
+
+        const height = (data[i] / 600) * canvas.height * scale;
+        const x = i * barWidth;
+        
+        // const t = i / Math.max(1, data.length - 1);
+        const hue = 285 - t * 25;
+        const saturation = 95 - t * 15;
+        const lightness = 55 + (Math.sin(t * Math.PI) * 10);
+
+        ctx.fillStyle = `hsla(${hue}, ${saturation}%, ${lightness}%, 0.5)`;
+        ctx.shadowBlur = 0;
+
+        ctx.fillStyle = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+        ctx.shadowBlur = 80;
+        ctx.shadowColor = `hsl(${hue}, ${saturation}%, 50%)`;
 
         ctx.fillRect(
-            i * barWidth,
+            canvas.width / 2 - x,
+            canvas.height - height,
+            barWidth - 1,
+            height,
+        );
+            ctx.fillRect(
+            canvas.width / 2 + x,
             canvas.height - height,
             barWidth - 1,
             height
-        ); // create one bar!
+        );
+
+        
+        ctx.fillRect(
+            canvas.width / 2 - x,
+            0,
+            barWidth - 1,
+            height
+        );
+
+        ctx.fillRect(
+            canvas.width / 2 + x,
+            0,
+            barWidth - 1,
+            height
+        );
     }
 
     requestAnimationFrame(draw)

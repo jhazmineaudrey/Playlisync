@@ -15,6 +15,8 @@ body {
 #CANVAS {
     width: 100vw;
     height: 100vh;
+    position: relative;
+    bottom: 0;
 }
 
 #AUDIO {
@@ -24,7 +26,7 @@ body {
 
 #PLAYLIST-CONT {
     position: absolute;
-    background-color: rgba(50, 56, 62, 0.592);
+    background-color: rgba(50, 56, 62, 0.814);
     min-width: 45%;
     max-width: 50%;
     min-height: 70%;
